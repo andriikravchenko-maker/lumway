@@ -1,0 +1,265 @@
+{% comment %} Section: hw-box, text with a button next to a card with the kit photo and its list (hardware page) {% endcomment %}
+
+{%- liquid
+  assign item_blocks = section.blocks | where: 'type', 'item'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<section
+  class="hw-section hw-box section-{{ section.id }}"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handle }}"
+  {% endif %}
+>
+  <div class="hw-wrap">
+    <div class="hw-box__grid">
+      <div class="hw-box__copy">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="hw-h1">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        <div class="hw-box__action">
+          {%- if section.settings.text != blank -%}
+            <p class="hw-text-muted">{{ section.settings.text | escape | newline_to_br }}</p>
+          {%- endif -%}
+          {%- if section.settings.button_label != blank -%}
+            {%- if section.settings.button_action == 'link' -%}
+              <a
+                class="hw-btn hw-btn--compact"
+                href="{{ section.settings.button_link | default: '#buy' | escape }}"
+                data-cta="middle"
+              >
+                {{- section.settings.button_label | escape -}}
+              </a>
+            {%- else -%}
+              {%- render 'hw-checkout-button',
+                label: section.settings.button_label,
+                position: 'middle',
+                class: 'hw-btn--compact'
+              -%}
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="hw-box__card">
+        <div class="hw-box__media">
+          {%- render 'hw-image',
+            image: section.settings.image,
+            sizes: '(min-width: 1264px) 582px, (min-width: 990px) 47vw, calc(100vw - 80px)',
+            class: 'hw-box__img',
+            alt: section.settings.image_alt
+          -%}
+        </div>
+        <div class="hw-box__list-wrap">
+          {%- if section.settings.list_title != blank -%}
+            <h3 class="hw-h3">{{ section.settings.list_title | escape }}</h3>
+          {%- endif -%}
+          {%- if item_blocks.size > 0 -%}
+            <ul class="hw-box__list" role="list">
+              {%- for block in item_blocks -%}
+                {%- if block.settings.text != blank -%}
+                  <li class="hw-box__item" {{ block.shopify_attributes }}>
+                    {%- render 'hw-icon', icon: 'card-check' -%}
+                    <span>{{ block.settings.text | escape }}</span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- for block in app_blocks -%}
+      {% render block %}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% style %}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background }};
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · In the box",
+  "class": "hw-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Everything you need to get started."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "The card, the accessories and a Notexa account with free monthly minutes."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "info": "Leave empty to hide the button.",
+      "default": "Shop Notexa Card"
+    },
+    {
+      "type": "select",
+      "id": "button_action",
+      "label": "Button action",
+      "options": [
+        {
+          "value": "checkout",
+          "label": "Go to checkout"
+        },
+        {
+          "value": "link",
+          "label": "Open the link"
+        }
+      ],
+      "info": "Checkout opens with the quantity chosen in the buy box.",
+      "default": "checkout"
+    },
+    {
+      "type": "text",
+      "id": "button_link",
+      "label": "Button link",
+      "info": "Anchor such as #buy, or a full URL. Used when the action is to open the link.",
+      "default": "#buy"
+    },
+    {
+      "type": "header",
+      "content": "Card"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Shown at 565 x 327 px on desktop and 310 x 174 px on phones."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Notexa Card, magnetic case, magnetic ring and USB-C cable"
+    },
+    {
+      "type": "text",
+      "id": "list_title",
+      "label": "List title",
+      "default": "In the box"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Used by header links, for example box for #box."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#f7f4f0"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "item",
+      "name": "List item",
+      "limit": 10,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Notexa Card device"
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "HW · In the box",
+      "blocks": [
+        {
+          "type": "item"
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "USB-C charging cable"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

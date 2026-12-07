@@ -1,0 +1,26 @@
+{%- comment -%}
+  One value of the comparison table.
+
+  Accepts:
+  - value: {String} text; yes = check mark, no = dash, price = current price of the product
+  - product: {Object} product on the page
+  - yes / no: {String} texts for screen readers
+
+  Usage:
+  {% render 'hw-compare-cell', value: block.settings.value_us, product: product, yes: 'Yes', no: 'No' %}
+{%- endcomment -%}
+{%- assign cell_key = value | strip | downcase -%}
+{%- case cell_key -%}
+  {%- when 'yes' -%}
+    <span class="hw-cmp__check">
+      {%- render 'hw-icon', icon: 'card-check' -%}
+      <span class="hw-visually-hidden">{{ yes | escape }}</span>
+    </span>
+  {%- when 'no' -%}
+    <span aria-hidden="true">–</span>
+    <span class="hw-visually-hidden">{{ no | escape }}</span>
+  {%- when 'price' -%}
+    {{- product.selected_or_first_available_variant.price | money_without_trailing_zeros -}}
+  {%- else -%}
+    {{- value | escape -}}
+{%- endcase -%}

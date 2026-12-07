@@ -1,0 +1,74 @@
+{% comment %} Section: hw-sticky-buy, purchase bar at the bottom of the screen on phones (hardware page) {% endcomment %}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign title = section.settings.title | default: product.title
+-%}
+
+<div class="hw-sticky section-{{ section.id }}">
+  <div class="hw-sticky__product">
+    <p class="hw-sticky__title">{{ title | escape }}</p>
+    {%- if section.settings.show_price -%}
+      <p class="hw-sticky__price">{{ variant.price | money_without_trailing_zeros }}</p>
+    {%- endif -%}
+  </div>
+  {%- if section.settings.button_label != blank -%}
+    {%- render 'hw-checkout-button',
+      label: section.settings.button_label,
+      position: 'sticky',
+      class: 'hw-btn--sticky'
+    -%}
+  {%- endif -%}
+</div>
+
+{% style %}
+  .section-{{ section.id }} {
+    background-color: {{ section.settings.background }};
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Sticky buy bar",
+  "class": "hw-section-wrapper",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shown on phones once the main button has scrolled out of view. On wider screens the button in the header does this job."
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "info": "Leave empty to use the product title."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Buy it now"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "presets": [
+    {
+      "name": "HW · Sticky buy bar"
+    }
+  ]
+}
+{% endschema %}

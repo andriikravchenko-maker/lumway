@@ -1,0 +1,264 @@
+{% comment %} Section: hw-image-cards, heading, a photo with a status chip and numbered cards (hardware page) {% endcomment %}
+
+{%- liquid
+  assign card_blocks = section.blocks | where: 'type', 'card'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<section
+  class="hw-section hw-image-cards section-{{ section.id }}"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handle }}"
+  {% endif %}
+>
+  <div class="hw-wrap hw-stack">
+    {%- render 'hw-section-head', heading: section.settings.heading, text: section.settings.text -%}
+
+    <div class="hw-benefit">
+      <div class="hw-life">
+        {%- render 'hw-image',
+          image: section.settings.image,
+          mobile_image: section.settings.image_mobile,
+          sizes: '(min-width: 1264px) 698px, (min-width: 990px) calc(59vw - 50px), calc(100vw - 32px)',
+          mobile_sizes: 'calc(100vw - 32px)',
+          class: 'hw-life__img',
+          alt: section.settings.image_alt
+        -%}
+
+        {%- if section.settings.chip_text != blank -%}
+          <p class="hw-chip">
+            <span class="hw-chip__dot" aria-hidden="true"></span>
+            {{ section.settings.chip_text | escape }}
+          </p>
+        {%- endif -%}
+      </div>
+
+      {%- if card_blocks.size > 0 -%}
+        <ul class="hw-cards" role="list">
+          {%- for block in card_blocks -%}
+            <li class="hw-card" {{ block.shopify_attributes }}>
+              {%- if section.settings.show_numbers -%}
+                <span class="hw-card__badge" aria-hidden="true">
+                  {%- if block.settings.badge != blank -%}
+                    {{ block.settings.badge | escape }}
+                  {%- else -%}
+                    {%- if forloop.index < 10 -%}0{%- endif -%}
+                    {{- forloop.index -}}
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+              <div class="hw-card__body">
+                {%- if block.settings.title != blank -%}
+                  <h3 class="hw-card__title hw-h3">{{ block.settings.title | escape }}</h3>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="hw-card__text">{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- for block in app_blocks -%}
+      {% render block %}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% style %}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background }};
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Image with cards",
+  "class": "hw-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Stay in the moment. Keep what matters."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Intro text",
+      "default": "A simple physical action starts the capture. Notexa helps turn the conversation into something you can revisit and use."
+    },
+    {
+      "type": "header",
+      "content": "Photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Shown at 698 x 420 px on desktop."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image on mobile",
+      "info": "Optional. Shown at 358 x 224 px on phones. Without it the image above is used."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "People talking over coffee at a cafe table"
+    },
+    {
+      "type": "text",
+      "id": "chip_text",
+      "label": "Label on the photo",
+      "info": "Leave empty to hide the label.",
+      "default": "Recording · in person"
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_numbers",
+      "label": "Show numbers",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Used by header links, for example how-it-works for #how-it-works."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "card",
+      "name": "Card",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Be present"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Focus on the person instead of trying to write everything down."
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge",
+          "info": "Leave empty to number the cards 01, 02, 03."
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "presets": [
+    {
+      "name": "HW · Image with cards",
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "title": "Be present",
+            "text": "Focus on the person instead of trying to write everything down."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Keep the details",
+            "text": "Save the ideas, decisions and context you may want to find later."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "Know what’s next",
+            "text": "Review the conversation as a transcript, summary and follow-up."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

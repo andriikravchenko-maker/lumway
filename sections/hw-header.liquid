@@ -1,0 +1,228 @@
+{% comment %} Section: hw-header, logo and anchor navigation for the hardware page {% endcomment %}
+
+{%- liquid
+  assign logo_link = section.settings.logo_link | default: '#top'
+  assign header_class = 'hw-header section-' | append: section.id
+  if section.settings.sticky
+    assign header_class = header_class | append: ' hw-header--sticky'
+  endif
+  if section.settings.show_shadow
+    assign header_class = header_class | append: ' hw-header--shadow'
+  endif
+-%}
+
+<header class="{{ header_class }}">
+  <div class="hw-header__inner">
+    <a class="hw-header__logo" href="{{ logo_link }}" aria-label="{{ section.settings.logo_alt | escape }}">
+      {%- if section.settings.logo != blank -%}
+        {{
+          section.settings.logo
+          | image_url: width: 400
+          | image_tag: class: 'hw-header__logo-img', loading: 'eager', alt: section.settings.logo_alt, sizes: '180px', widths: '120, 180, 240, 360, 400'
+        }}
+      {%- else -%}
+        <img
+          class="hw-header__logo-img"
+          src="{{ 'hw-wordmark.svg' | asset_url }}"
+          width="117"
+          height="33"
+          alt="{{ section.settings.logo_alt | escape }}"
+          loading="eager"
+        >
+      {%- endif -%}
+    </a>
+
+    {%- if section.blocks.size > 0 -%}
+      <nav class="hw-header__nav" aria-label="{{ section.settings.nav_label | escape }}">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.label != blank -%}
+            <a
+              class="hw-header__link"
+              href="{{ block.settings.link | default: '#' | escape }}"
+              data-nav="{{ block.settings.label | escape }}"
+              {{ block.shopify_attributes }}
+            >
+              {{- block.settings.label | escape -}}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+
+    {%- if section.settings.show_buy and section.settings.buy_label != blank and product != blank -%}
+      <div class="hw-header__buy">
+        {%- render 'hw-checkout-button',
+          label: section.settings.buy_label,
+          position: 'header',
+          class: 'hw-btn--header'
+        -%}
+      </div>
+    {%- endif -%}
+  </div>
+</header>
+
+{% style %}
+  .section-{{ section.id }} {
+    --hw-header-bg: {{ section.settings.background }};
+    --hw-logo-width: {{ section.settings.logo_width }}px;
+    --hw-logo-width-mobile: {{ section.settings.logo_width_mobile }}px;
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Header",
+  "class": "hw-header-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo",
+      "info": "Leave empty to use the Notexa wordmark bundled with the theme."
+    },
+    {
+      "type": "text",
+      "id": "logo_alt",
+      "label": "Logo text for screen readers",
+      "default": "Notexa"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width on desktop",
+      "min": 80,
+      "max": 180,
+      "step": 1,
+      "unit": "px",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "label": "Logo width on mobile",
+      "min": 80,
+      "max": 180,
+      "step": 1,
+      "unit": "px",
+      "default": 117
+    },
+    {
+      "type": "url",
+      "id": "logo_link",
+      "label": "Logo link",
+      "info": "Leave empty to go back to the top of the page."
+    },
+    {
+      "type": "text",
+      "id": "nav_label",
+      "label": "Navigation label for screen readers",
+      "default": "Page sections"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Keep the header at the top while scrolling",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy",
+      "label": "Show the buy button",
+      "info": "Appears once the main button has scrolled out of view. Opens checkout with the quantity from the buy box. Phones get the sticky buy bar instead.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "buy_label",
+      "label": "Buy button label",
+      "default": "Buy it now"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shadow",
+      "label": "Show shadow",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Link",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "How it works"
+        },
+        {
+          "type": "text",
+          "id": "link",
+          "label": "Link",
+          "info": "Section anchor such as #how-it-works, or a full URL. Links show on desktop only.",
+          "default": "#how-it-works"
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "presets": [
+    {
+      "name": "HW · Header",
+      "blocks": [
+        {
+          "type": "link",
+          "settings": {
+            "label": "How it works",
+            "link": "#how-it-works"
+          }
+        },
+        {
+          "type": "link",
+          "settings": {
+            "label": "Use cases",
+            "link": "#use-cases"
+          }
+        },
+        {
+          "type": "link",
+          "settings": {
+            "label": "Specs",
+            "link": "#specs"
+          }
+        },
+        {
+          "type": "link",
+          "settings": {
+            "label": "Compare",
+            "link": "#compare"
+          }
+        },
+        {
+          "type": "link",
+          "settings": {
+            "label": "Reviews",
+            "link": "#reviews"
+          }
+        },
+        {
+          "type": "link",
+          "settings": {
+            "label": "FAQ",
+            "link": "#faq"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

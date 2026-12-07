@@ -1,0 +1,21 @@
+{%- comment -%}
+  Section heading with an intro line, shared by the hardware page sections.
+
+  Accepts:
+  - heading: {String} section heading (h2)
+  - text: {String} intro text under the heading (optional)
+  - class: {String} extra classes for the wrapper (optional)
+
+  Usage:
+  {% render 'hw-section-head', heading: section.settings.heading, text: section.settings.text %}
+{%- endcomment -%}
+{%- if heading != blank or text != blank -%}
+  <div class="hw-head{% if class != blank %} {{ class }}{% endif %}">
+    {%- if heading != blank -%}
+      <h2 class="hw-head__title hw-h1">{{ heading | escape }}</h2>
+    {%- endif -%}
+    {%- if text != blank -%}
+      <p class="hw-head__text">{{ text | escape | newline_to_br }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}

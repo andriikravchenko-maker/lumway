@@ -1,0 +1,235 @@
+{% comment %} Section: hw-steps, heading and step cards with an illustration each (hardware page) {% endcomment %}
+
+{%- liquid
+  assign step_blocks = section.blocks | where: 'type', 'step'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<section
+  class="hw-section hw-steps section-{{ section.id }}"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handle }}"
+  {% endif %}
+>
+  <div class="hw-wrap hw-stack">
+    {%- render 'hw-section-head', heading: section.settings.heading, text: section.settings.text -%}
+
+    {%- if step_blocks.size > 0 -%}
+      <ol class="hw-steps__list" role="list">
+        {%- for block in step_blocks -%}
+          <li class="hw-step" {{ block.shopify_attributes }}>
+            <div class="hw-step__media">
+              {%- render 'hw-image',
+                image: block.settings.image,
+                mobile_image: block.settings.image_mobile,
+                sizes: '(min-width: 1264px) 384px, (min-width: 750px) calc(33vw - 32px), calc(100vw - 32px)',
+                mobile_sizes: '(min-width: 750px) calc(33vw - 32px), calc(100vw - 32px)',
+                class: 'hw-step__img',
+                alt: block.settings.image_alt
+              -%}
+            </div>
+            <div class="hw-step__body">
+              {%- if block.settings.label != blank -%}
+                <p class="hw-step__label">{{ block.settings.label | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.title != blank -%}
+                <h3 class="hw-step__title hw-h3">{{ block.settings.title | escape }}</h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <p class="hw-step__text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+
+    {%- for block in app_blocks -%}
+      {% render block %}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% style %}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background }};
+    --hw-step-bg: {{ section.settings.card_background }};
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Steps",
+  "class": "hw-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Press. Talk. Pick it up in Notexa."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Intro text",
+      "default": "Three steps from the button on the card to notes you can use."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Used by header links, for example how-it-works for #how-it-works."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#f7f4f0"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "step",
+      "name": "Step",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "01 / Record"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Press to start"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Start recording with the button on the card. Switch between call and in-person mode."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Shown at 384 x 346 px on desktop."
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Image on mobile",
+          "info": "Optional. Shown at 358 x 322 px on phones. Without it the image above is used."
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text"
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "presets": [
+    {
+      "name": "HW · Steps",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "label": "01 / Record",
+            "title": "Press to start",
+            "text": "Start recording with the button on the card. Switch between call and in-person mode."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "02 / Sync",
+            "title": "Sync your recording",
+            "text": "The recording moves from the card to the Notexa app on your phone."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "03 / Review",
+            "title": "Get notes you can use",
+            "text": "Open the transcript, summary and next steps in your Notexa account."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

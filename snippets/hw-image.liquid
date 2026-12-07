@@ -1,0 +1,70 @@
+{%- comment -%}
+  Renders a responsive image picked in the theme editor, with an optional separate image for
+  small screens. Images live in Shopify Files, so they stay when sections move to another theme.
+  With no image picked the theme editor shows a placeholder and the storefront shows nothing.
+
+  Accepts:
+  - image: {Object} image from an image_picker setting or product media
+  - mobile_image: {Object} image for small screens (optional)
+  - mobile_max: {Number} widest screen in px that gets the mobile image, default 989
+  - sizes: {String} sizes attribute of the main image, default 100vw
+  - mobile_sizes: {String} sizes attribute of the mobile image, default 100vw
+  - class: {String} class for the img tag, default hw-img
+  - alt: {String} alt text, default is the alt text of the picked image
+  - eager: {Boolean} true for first-screen images (eager loading, high fetch priority)
+
+  Usage:
+  {% render 'hw-image', image: section.settings.image, mobile_image: section.settings.image_mobile, sizes: '(min-width: 1264px) 698px, 100vw' %}
+{%- endcomment -%}
+{%- liquid
+  assign img_class = class | default: 'hw-img'
+  assign img_sizes = sizes | default: '100vw'
+  assign img_mobile_sizes = mobile_sizes | default: '100vw'
+  assign img_mobile_max = mobile_max | default: 989
+  assign img_loading = 'lazy'
+  assign img_priority = 'auto'
+  if eager
+    assign img_loading = 'eager'
+    assign img_priority = 'high'
+  endif
+
+  comment
+    Only a mobile image picked: it is used on every screen.
+  endcomment
+  assign main_image = image
+  assign art_image = mobile_image
+  if image == blank
+    assign main_image = mobile_image
+    assign art_image = nil
+  endif
+-%}
+{%- if main_image != blank -%}
+  {%- if art_image != blank -%}
+    <picture>
+    <source
+      media="(max-width: {{ img_mobile_max }}px)"
+      srcset="{%- render 'hw-srcset', image: art_image -%}"
+      sizes="{{ img_mobile_sizes }}"
+      width="{{ art_image.width }}"
+      height="{{ art_image.height }}"
+    >
+  {%- endif -%}
+  {%- assign img_alt = alt | default: main_image.alt -%}
+  <img
+    class="{{ img_class }}"
+    src="{{ main_image | image_url: width: 1080 }}"
+    srcset="{%- render 'hw-srcset', image: main_image -%}"
+    sizes="{{ img_sizes }}"
+    width="{{ main_image.width }}"
+    height="{{ main_image.height }}"
+    alt="{{ img_alt | escape }}"
+    loading="{{ img_loading }}"
+    fetchpriority="{{ img_priority }}"
+  >
+  {%- if art_image != blank -%}
+    </picture>
+  {%- endif -%}
+{%- elsif request.design_mode -%}
+  {%- assign placeholder_class = img_class | append: ' hw-placeholder' -%}
+  {{ 'image' | placeholder_svg_tag: placeholder_class }}
+{%- endif -%}

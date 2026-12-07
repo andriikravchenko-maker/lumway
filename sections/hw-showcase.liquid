@@ -1,0 +1,226 @@
+{% comment %} Section: hw-showcase, heading with a list of points next to an app screenshot (hardware page) {% endcomment %}
+
+{%- liquid
+  assign point_blocks = section.blocks | where: 'type', 'point'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<section
+  class="hw-section hw-showcase section-{{ section.id }}"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handle }}"
+  {% endif %}
+>
+  <div class="hw-wrap hw-showcase__grid">
+    <div class="hw-showcase__copy">
+      {%- render 'hw-section-head', heading: section.settings.heading, text: section.settings.text -%}
+
+      {%- if point_blocks.size > 0 -%}
+        <ul class="hw-showcase__list" role="list">
+          {%- for block in point_blocks -%}
+            <li class="hw-showcase__item" {{ block.shopify_attributes }}>
+              {%- if block.settings.title != blank -%}
+                <h3 class="hw-showcase__item-title hw-title">{{ block.settings.title | escape }}</h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <p class="hw-showcase__item-text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div class="hw-shot">
+      {%- render 'hw-image',
+        image: section.settings.image,
+        mobile_image: section.settings.image_mobile,
+        sizes: '(min-width: 1264px) 684px, (min-width: 990px) calc(58vw - 50px), calc(100vw - 34px)',
+        mobile_sizes: 'calc(100vw - 34px)',
+        class: 'hw-shot__img',
+        alt: section.settings.image_alt
+      -%}
+    </div>
+  </div>
+
+  {%- if app_blocks.size > 0 -%}
+    <div class="hw-wrap">
+      {%- for block in app_blocks -%}
+        {% render block %}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% style %}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background }};
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Text with screenshot",
+  "class": "hw-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See what a conversation becomes."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Intro text",
+      "default": "Here is what Notexa makes of one recorded meeting."
+    },
+    {
+      "type": "header",
+      "content": "Screenshot"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Shown at 684 x 513 px (4:3) on desktop."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image on mobile",
+      "info": "Optional. Without it the image above is used."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Meeting notes in Notexa with progress, decisions and next actions"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Used by header links, for example notes for #notes."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#f7f4f0"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "point",
+      "name": "Point",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Summary and decisions"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "What was agreed, written up from the recording."
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "presets": [
+    {
+      "name": "HW · Text with screenshot",
+      "blocks": [
+        {
+          "type": "point",
+          "settings": {
+            "title": "Summary and decisions",
+            "text": "What was agreed, written up from the recording."
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "title": "Next actions with owners",
+            "text": "Who does what, and by when."
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "title": "Transcript and Ask Notexa",
+            "text": "Open the full transcript or ask a question about the meeting."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

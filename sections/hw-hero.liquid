@@ -1,0 +1,662 @@
+{% comment %} Section: hw-hero, product gallery and buy box for the hardware page {% endcomment %}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign media_count = product.media.size
+  assign qty_id = 'hw-qty-' | append: section.id
+  assign title = section.settings.title | default: product.title
+  assign point_blocks = section.blocks | where: 'type', 'point'
+  assign accordion_blocks = section.blocks | where: 'type', 'accordion'
+-%}
+
+<section class="hw-section hw-hero section-{{ section.id }}">
+  <div class="hw-wrap hw-hero__grid">
+    <hw-gallery class="hw-gallery">
+      <div class="hw-gallery__main">
+        {%- if media_count > 0 -%}
+          <ul class="hw-gallery__track" role="list" data-track>
+            {%- for media in product.media -%}
+              {%- liquid
+                assign media_loading = 'lazy'
+                assign media_priority = 'auto'
+                assign media_preload = false
+                if forloop.first
+                  assign media_loading = 'eager'
+                  assign media_priority = 'high'
+                  assign media_preload = true
+                endif
+                assign media_alt = media.alt | default: product.title
+              -%}
+              <li class="hw-gallery__slide" data-slide data-media-id="{{ media.id }}">
+                {{
+                  media.preview_image
+                  | image_url: width: 1512
+                  | image_tag:
+                    widths: '360, 480, 600, 720, 840, 960, 1080, 1260, 1512',
+                    sizes: '(min-width: 1264px) 630px, (min-width: 990px) 52vw, calc(100vw - 32px)',
+                    class: 'hw-gallery__img',
+                    loading: media_loading,
+                    fetchpriority: media_priority,
+                    preload: media_preload,
+                    alt: media_alt
+                }}
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          {%- if media_count > 1 -%}
+            <button
+              type="button"
+              class="hw-gallery__nav hw-gallery__nav--prev"
+              data-prev
+              aria-label="{{ 'general.slider.previous_slide' | t }}"
+            >
+              {%- render 'hw-icon', icon: 'chevron-left' -%}
+            </button>
+            <button
+              type="button"
+              class="hw-gallery__nav hw-gallery__nav--next"
+              data-next
+              aria-label="{{ 'general.slider.next_slide' | t }}"
+            >
+              {%- render 'hw-icon', icon: 'chevron-right' -%}
+            </button>
+          {%- endif -%}
+        {%- else -%}
+          {%- comment %} No product media yet: Shopify placeholder until photos are added to the product. {% endcomment -%}
+          {{ 'product-1' | placeholder_svg_tag: 'hw-gallery__img hw-placeholder' }}
+        {%- endif -%}
+      </div>
+
+      {%- if media_count > 1 -%}
+        <div class="hw-gallery__dots" data-dots>
+          {%- for media in product.media -%}
+            <button
+              type="button"
+              class="hw-gallery__dot"
+              data-dot
+              aria-label="{{ 'products.product.media.load_image' | t: index: forloop.index }}"
+              {% if forloop.first %}
+                aria-current="true"
+              {% endif %}
+            ></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </hw-gallery>
+
+    <div
+      class="hw-buy"
+      {% if section.settings.anchor != blank %}
+        id="{{ section.settings.anchor | handle }}"
+      {% endif %}
+    >
+      <div class="hw-buy__intro">
+        <div class="hw-buy__head">
+          {%- if section.settings.show_rating -%}
+            {%- capture rating_content -%}
+              <span class="hw-rating__stars" role="img" aria-label="{{ section.settings.rating }} / 5">
+                {%- for i in (1..section.settings.rating) -%}★{%- endfor -%}
+              </span>
+              {%- if section.settings.rating_text != blank -%}
+                <span class="hw-rating__text">{{ section.settings.rating_text | escape }}</span>
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- if section.settings.rating_link != blank -%}
+              <a
+                class="hw-rating"
+                href="{{ section.settings.rating_link | escape }}"
+                data-nav="{{ section.settings.rating_text | remove: '[' | remove: ']' | escape }}"
+              >
+                {{- rating_content -}}
+              </a>
+            {%- else -%}
+              <p class="hw-rating">{{ rating_content }}</p>
+            {%- endif -%}
+          {%- endif -%}
+
+          <h1 class="hw-buy__title hw-display">{{ title | escape }}</h1>
+
+          {%- if section.settings.text != blank -%}
+            <p class="hw-buy__text">{{ section.settings.text | escape | newline_to_br }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if point_blocks.size > 0 -%}
+          <ul class="hw-points" role="list">
+            {%- for block in point_blocks -%}
+              {%- if block.settings.text != blank -%}
+                <li class="hw-points__item" {{ block.shopify_attributes }}>
+                  {%- render 'hw-icon', icon: 'check' -%}
+                  <span class="hw-points__text">{{ block.settings.text | escape }}</span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <div class="hw-buy__purchase">
+        <hw-buy-form
+          class="hw-buy__form-wrap"
+          data-direct="{{ section.settings.direct_checkout }}"
+          data-root="{{ routes.root_url }}"
+          data-label-buy="{{ section.settings.button_label | escape }}"
+          data-label-sold-out="{{ section.settings.sold_out_label | escape }}"
+          data-label-save="{{ section.settings.save_label | escape }}"
+        >
+          {%- comment %} The purchase buttons in other sections are linked to this id (snippet hw-checkout-button). {% endcomment -%}
+          {%- form 'product', product, id: 'hw-buy-form', class: 'hw-buy__form', novalidate: 'novalidate' -%}
+            <input type="hidden" name="id" value="{{ variant.id }}" data-variant-id>
+            {%- if section.settings.direct_checkout -%}
+              <input type="hidden" name="return_to" value="{{ routes.root_url }}checkout">
+            {%- endif -%}
+
+            {%- render 'hw-price',
+              variant: variant,
+              show_compare: section.settings.show_compare,
+              strike_compare: section.settings.strike_compare,
+              save_label: section.settings.save_label
+            -%}
+
+            <div class="hw-opts">
+              {%- unless product.has_only_default_variant -%}
+                {%- for option in product.options_with_values -%}
+                  {%- liquid
+                    assign option_name = option.name | downcase
+                    assign is_color = false
+                    if option_name contains 'color' or option_name contains 'colour'
+                      assign is_color = true
+                    endif
+                  -%}
+                  <div class="hw-opt">
+                    <span class="hw-opt__label">{{ option.name | escape }}</span>
+                    <span class="hw-opt__value">
+                      {%- if is_color -%}
+                        <span class="hw-swatch" aria-hidden="true"></span>
+                      {%- endif -%}
+                      {%- if option.values.size > 1 -%}
+                        <select
+                          class="hw-opt__select"
+                          name="options[{{ option.name | escape }}]"
+                          aria-label="{{ option.name | escape }}"
+                          data-option-index="{{ forloop.index0 }}"
+                        >
+                          {%- for value in option.values -%}
+                            <option
+                              value="{{ value | escape }}"
+                              {% if option.selected_value == value %}
+                                selected
+                              {% endif %}
+                            >
+                              {{- value | escape -}}
+                            </option>
+                          {%- endfor -%}
+                        </select>
+                      {%- else -%}
+                        {{- option.selected_value | escape -}}
+                      {%- endif -%}
+                    </span>
+                  </div>
+                {%- endfor -%}
+              {%- endunless -%}
+
+              <div class="hw-opt">
+                <label class="hw-opt__label" for="{{ qty_id }}">{{ section.settings.quantity_label | escape }}</label>
+                <hw-qty class="hw-qty">
+                  <button
+                    type="button"
+                    class="hw-qty__btn"
+                    data-step="-1"
+                    aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}"
+                  >
+                    −
+                  </button>
+                  <input
+                    class="hw-qty__input"
+                    id="{{ qty_id }}"
+                    type="number"
+                    name="quantity"
+                    value="1"
+                    min="1"
+                    max="{{ section.settings.max_quantity }}"
+                    step="1"
+                    inputmode="numeric"
+                    autocomplete="off"
+                  >
+                  <button
+                    type="button"
+                    class="hw-qty__btn"
+                    data-step="1"
+                    aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}"
+                  >
+                    +
+                  </button>
+                </hw-qty>
+              </div>
+            </div>
+
+            {%- for block in section.blocks -%}
+              {%- if block.type == '@app' -%}
+                {% render block %}
+              {%- endif -%}
+            {%- endfor -%}
+
+            <button
+              type="submit"
+              class="hw-btn hw-btn--full"
+              data-submit
+              data-cta="top"
+              {% unless variant.available %}
+                disabled
+              {% endunless %}
+            >
+              <span data-submit-label>
+                {%- if variant.available -%}
+                  {{ section.settings.button_label | escape }}
+                {%- else -%}
+                  {{ section.settings.sold_out_label | escape }}
+                {%- endif -%}
+              </span>
+            </button>
+
+            <p class="hw-buy__error" role="alert" data-error hidden></p>
+
+            {%- liquid
+              assign show_pay = false
+              if section.settings.show_payment_icons and section.settings.payment_image != blank
+                assign show_pay = true
+              endif
+            -%}
+            {%- if show_pay or section.settings.trust_text != blank -%}
+              <div class="hw-trust">
+                {%- if show_pay -%}
+                  <div class="hw-trust__pay">
+                    {{
+                      section.settings.payment_image
+                      | image_url: width: 696
+                      | image_tag:
+                        class: 'hw-trust__pay-img',
+                        loading: 'lazy',
+                        alt: section.settings.payment_alt,
+                        widths: '232, 464, 696',
+                        sizes: '232px'
+                    }}
+                  </div>
+                {%- endif -%}
+                {%- if section.settings.trust_text != blank -%}
+                  <p class="hw-trust__text">{{ section.settings.trust_text | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endform -%}
+
+          {%- if product.variants.size > 1 -%}
+            <script type="application/json" data-variants>
+              [
+                {%- for v in product.variants -%}
+                  {%- liquid
+                    assign v_percent = 0
+                    assign v_compare = ''
+                    if section.settings.show_compare and v.compare_at_price > v.price
+                      assign v_percent = v.compare_at_price | minus: v.price | times: 100.0 | divided_by: v.compare_at_price | round
+                      assign v_compare = v.compare_at_price | money_without_trailing_zeros
+                    endif
+                  -%}
+                  {
+                    "id": {{ v.id }},
+                    "available": {{ v.available }},
+                    "options": {{ v.options | json }},
+                    "price": {{ v.price | money_without_trailing_zeros | json }},
+                    "compare": {{ v_compare | json }},
+                    "percent": {{ v_percent }},
+                    "media": {{ v.featured_media.id | default: 0 }}
+                  }
+                  {%- unless forloop.last -%},{%- endunless -%}
+                {%- endfor -%}
+              ]
+            </script>
+          {%- endif -%}
+        </hw-buy-form>
+
+        {%- if accordion_blocks.size > 0 -%}
+          <div class="hw-accs">
+            {%- for block in accordion_blocks -%}
+              {%- if block.settings.title != blank -%}
+                <details
+                  class="hw-acc"
+                  {% if block.settings.open %}
+                    open
+                  {% endif %}
+                  {{ block.shopify_attributes }}
+                >
+                  <summary class="hw-acc__summary">{{ block.settings.title | escape }}</summary>
+                  <div class="hw-acc__content hw-rte">{{ block.settings.content }}</div>
+                </details>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% style %}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background }};
+    --hw-swatch-start: {{ section.settings.swatch_start }};
+    --hw-swatch-end: {{ section.settings.swatch_end }};
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Hero buy box",
+  "class": "hw-section-wrapper",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Gallery images, price, old price and options come from the product. Everything else is edited here."
+    },
+    {
+      "type": "header",
+      "content": "Rating"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show rating",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "rating",
+      "label": "Stars",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating text",
+      "default": "[4.9 · 120 reviews]"
+    },
+    {
+      "type": "text",
+      "id": "rating_link",
+      "label": "Rating link",
+      "info": "Section anchor such as #reviews. Leave empty for plain text.",
+      "default": "#reviews"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "info": "Leave empty to use the product title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Description",
+      "default": "A credit-card-thin recorder for your phone. Record calls and in-person conversations, then get the transcript, summary and next steps in Notexa."
+    },
+    {
+      "type": "header",
+      "content": "Price"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_compare",
+      "label": "Show the old price and the saving badge",
+      "info": "Uses the compare-at price of the product.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "strike_compare",
+      "label": "Strike through the old price",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "save_label",
+      "label": "Saving badge label",
+      "info": "The percent is calculated from the prices.",
+      "default": "Save"
+    },
+    {
+      "type": "header",
+      "content": "Options"
+    },
+    {
+      "type": "color",
+      "id": "swatch_start",
+      "label": "Colour swatch, gradient start",
+      "default": "#6f757c"
+    },
+    {
+      "type": "color",
+      "id": "swatch_end",
+      "label": "Colour swatch, gradient end",
+      "default": "#3a3f45"
+    },
+    {
+      "type": "text",
+      "id": "quantity_label",
+      "label": "Quantity label",
+      "default": "Quantity"
+    },
+    {
+      "type": "range",
+      "id": "max_quantity",
+      "label": "Maximum quantity per order",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Buy it now"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Sold out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "checkbox",
+      "id": "direct_checkout",
+      "label": "Go straight to checkout",
+      "info": "The cart is replaced with this product and the customer lands in checkout. Turn off to add to the cart instead.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Trust line"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment methods",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "payment_image",
+      "label": "Payment methods image",
+      "info": "Shown at 232 x 24 px. Upload it at 3x, 696 x 72 px."
+    },
+    {
+      "type": "text",
+      "id": "payment_alt",
+      "label": "Payment methods alt text",
+      "default": "Visa, Mastercard, Apple Pay, Google Pay, PayPal"
+    },
+    {
+      "type": "text",
+      "id": "trust_text",
+      "label": "Trust text",
+      "default": "🔒 Secure checkout · Free shipping · 30-day money-back guarantee"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Buttons further down the page lead here, for example buy for #buy."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "point",
+      "name": "Key point",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Records phone calls and in-person conversations"
+        }
+      ]
+    },
+    {
+      "type": "accordion",
+      "name": "Accordion",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "How it works"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Press once to start recording, press again to mark a key moment. Choose call or in-person mode with the switch. The recording syncs to the Notexa app, where you get a transcript, summary and next steps in seconds. Ready in under 60 seconds, no setup.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open on page load",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "presets": [
+    {
+      "name": "HW · Hero buy box",
+      "blocks": [
+        {
+          "type": "point",
+          "settings": {
+            "text": "Records phone calls and in-person conversations"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "text": "3 mm thin, rides on your phone in a magnetic case"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "text": "300 transcription minutes a month, free forever"
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "How it works",
+            "open": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
