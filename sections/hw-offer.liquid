@@ -42,17 +42,15 @@
         </div>
 
         <div class="hw-offer__buy">
-          <div class="hw-offer__price">
-            {%- render 'hw-price',
-              variant: variant,
-              show_compare: section.settings.show_compare,
-              strike_compare: section.settings.strike_compare,
-              save_label: section.settings.save_label
-            -%}
-            {%- if section.settings.text != blank -%}
-              <p class="hw-offer__text">{{ section.settings.text | escape }}</p>
-            {%- endif -%}
-          </div>
+          {%- render 'hw-price',
+            variant: variant,
+            show_compare: section.settings.show_compare,
+            strike_compare: section.settings.strike_compare,
+            save_label: section.settings.save_label
+          -%}
+          {%- if section.settings.text != blank -%}
+            <p class="hw-offer__text">{{ section.settings.text | escape }}</p>
+          {%- endif -%}
           {%- if section.settings.button_label != blank -%}
             {%- if section.settings.button_action == 'link' -%}
               <a
@@ -104,6 +102,10 @@
     background-color: {{ section.settings.background }};
   }
 
+  .section-{{ section.id }} .hw-offer__img {
+    object-position: 50% {{ section.settings.image_position }}%;
+  }
+
   @media screen and (min-width: 990px) {
     .section-{{ section.id }} {
       padding-top: {{ section.settings.padding_top }}px;
@@ -134,7 +136,8 @@
     {
       "type": "text",
       "id": "text",
-      "label": "Text under the price",
+      "label": "Text at the button",
+      "info": "Under the button, on phones above it.",
       "default": "Free shipping · Secure checkout · 30-day money-back guarantee"
     },
     {
@@ -202,7 +205,18 @@
       "type": "image_picker",
       "id": "image",
       "label": "Image",
-      "info": "Shown at 528 x 362 px on desktop and 334 x 251 px on phones."
+      "info": "Shown at 528 x 342 px on desktop and 334 x 251 px on phones."
+    },
+    {
+      "type": "range",
+      "id": "image_position",
+      "label": "Visible part of the image",
+      "info": "0 shows the top of the image, 100 the bottom.",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 15
     },
     {
       "type": "text",
