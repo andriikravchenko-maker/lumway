@@ -1,0 +1,26 @@
+{%- comment -%}
+  Outputs the value of a srcset attribute for an image object (image picker or product media).
+  Widths above the original are skipped, the original width is always the last candidate.
+  The steps are small, so the browser can pick a file close to the size on screen.
+
+  Accepts:
+  - image: {Object} image from an image_picker setting or product media
+
+  Usage:
+  srcset="{%- render 'hw-srcset', image: section.settings.image -%}"
+{%- endcomment -%}
+{%- liquid
+  assign widths = '360,480,600,720,840,960,1080,1296,1512,1800,2048' | split: ','
+  assign max_width = image.width
+
+  for w in widths
+    assign wn = w | plus: 0
+    if wn < max_width
+      echo image | image_url: width: wn
+      echo ' ' | append: wn | append: 'w, '
+    endif
+  endfor
+
+  echo image | image_url: width: max_width
+  echo ' ' | append: max_width | append: 'w'
+-%}

@@ -1,0 +1,33 @@
+{%- comment -%}
+  Purchase button outside the buy box. It submits the buy box form, so checkout opens with
+  the variant and the quantity chosen there, also without JavaScript.
+
+  Accepts:
+  - label: {String} text on the button
+  - position: {String} place on the page for analytics: header, middle, bottom or sticky
+  - class: {String} extra classes (optional)
+
+  Usage:
+  {% render 'hw-checkout-button', label: section.settings.button_label, position: 'middle' %}
+{%- endcomment -%}
+{%- liquid
+  assign is_available = true
+  if product != blank
+    assign is_available = product.selected_or_first_available_variant.available
+  endif
+-%}
+<button
+  type="submit"
+  form="hw-buy-form"
+  class="hw-btn{% if class != blank %} {{ class }}{% endif %}"
+  data-cta="{{ position }}"
+  {% unless is_available %}
+    disabled
+  {% endunless %}
+>
+  {%- if is_available -%}
+    {{- label | escape -}}
+  {%- else -%}
+    {{- 'products.product.sold_out' | t -}}
+  {%- endif -%}
+</button>

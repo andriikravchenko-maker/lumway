@@ -1,0 +1,56 @@
+{% comment %} Section: hw-analytics, Amplitude events of the hardware page (nothing visible) {% endcomment %}
+
+{%- liquid
+  assign page_name = section.settings.page_name | default: product.title | default: page_title
+-%}
+
+{%- comment %} Nothing is sent from the theme editor. {% endcomment -%}
+{%- if section.settings.enabled and section.settings.amplitude_key != blank and request.design_mode == false -%}
+  <script
+    src="{{ 'hw-analytics.js' | asset_url }}"
+    defer="defer"
+    data-amplitude-key="{{ section.settings.amplitude_key | strip | escape }}"
+    data-page-name="{{ page_name | escape }}"
+  ></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "HW · Analytics",
+  "class": "hw-analytics-section",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Sends page_viewed, page_scrolled, nav_item_clicked, cta_clicked and quantity_changed through the Amplitude app of the store. The checkout events come from the custom pixel CUSTOM AMP CHECKOUT in Settings > Customer events."
+    },
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Send events",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "amplitude_key",
+      "label": "Amplitude API key",
+      "info": "Has to be the key of the Amplitude app and of the custom pixel.",
+      "default": "12ac916206847419296aaa764a801fba"
+    },
+    {
+      "type": "text",
+      "id": "page_name",
+      "label": "Page name in events",
+      "info": "Leave empty to use the product title."
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "presets": [
+    {
+      "name": "HW · Analytics"
+    }
+  ]
+}
+{% endschema %}

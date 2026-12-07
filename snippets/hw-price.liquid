@@ -1,0 +1,51 @@
+{%- comment -%}
+  Price row: current price, old price and the saving badge.
+  Shared by the buy box and the final offer. The data attributes are used by <hw-buy-form>.
+
+  Accepts:
+  - variant: {Object} product variant to show
+  - show_compare: {Boolean} show the old price and the badge when the variant has a compare-at price
+  - strike_compare: {Boolean} strike through the old price
+  - save_label: {String} text before the percent in the badge
+
+  Usage:
+  {% render 'hw-price', variant: variant, show_compare: true, strike_compare: false, save_label: 'Save' %}
+{%- endcomment -%}
+{%- liquid
+  assign has_compare = false
+  assign saved_percent = 0
+  if show_compare and variant.compare_at_price > variant.price
+    assign has_compare = true
+    assign saved_percent = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+  endif
+
+  assign compare_class = 'hw-price__compare'
+  if strike_compare
+    assign compare_class = compare_class | append: ' hw-price__compare--strike'
+  endif
+-%}
+<div class="hw-price">
+  <span class="hw-visually-hidden">
+    {%- if has_compare -%}
+      {{ 'products.product.price.sale_price' | t }}
+    {%- else -%}
+      {{ 'products.product.price.regular_price' | t }}
+    {%- endif -%}
+  </span>
+  <span class="hw-price__current" data-price-current>
+    {{- variant.price | money_without_trailing_zeros -}}
+  </span>
+  <span class="hw-price__was" data-price-was {% unless has_compare %}hidden{% endunless %}>
+    <span class="hw-visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    <span class="{{ compare_class }}" data-price-compare>
+      {%- if has_compare -%}
+        {{- variant.compare_at_price | money_without_trailing_zeros -}}
+      {%- endif -%}
+    </span>
+    <span class="hw-price__badge" data-price-badge>
+      {%- if has_compare -%}
+        {{ save_label | escape }} {{ saved_percent }}%
+      {%- endif -%}
+    </span>
+  </span>
+</div>

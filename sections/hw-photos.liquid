@@ -1,0 +1,211 @@
+{% comment %} Section: hw-photos, heading and photos with a title and text under each (hardware page) {% endcomment %}
+
+{%- liquid
+  assign item_blocks = section.blocks | where: 'type', 'item'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<section
+  class="hw-section hw-photos section-{{ section.id }}"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handle }}"
+  {% endif %}
+>
+  <div class="hw-wrap hw-stack">
+    {%- render 'hw-section-head', heading: section.settings.heading, text: section.settings.text -%}
+
+    {%- if item_blocks.size > 0 -%}
+      <div class="hw-photos__grid">
+        {%- for block in item_blocks -%}
+          <figure class="hw-photo" {{ block.shopify_attributes }}>
+            <div class="hw-photo__media">
+              {%- render 'hw-image',
+                image: block.settings.image,
+                mobile_image: block.settings.image_mobile,
+                sizes: '(min-width: 1264px) 590px, (min-width: 750px) calc(50vw - 42px), calc(100vw - 32px)',
+                mobile_sizes: '(min-width: 750px) calc(50vw - 42px), calc(100vw - 32px)',
+                class: 'hw-photo__img',
+                alt: block.settings.image_alt
+              -%}
+            </div>
+            {%- if block.settings.title != blank or block.settings.text != blank -%}
+              <figcaption class="hw-photo__caption">
+                {%- if block.settings.title != blank -%}
+                  <h3 class="hw-photo__title hw-h3">{{ block.settings.title | escape }}</h3>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="hw-photo__text">{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+              </figcaption>
+            {%- endif -%}
+          </figure>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- for block in app_blocks -%}
+      {% render block %}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% style %}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background }};
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Photos with captions",
+  "class": "hw-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "One switch. Two ways to record."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Intro text",
+      "default": "Keep the card on your phone for calls, or set it on the table when everyone is in the room."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Used by header links, for example modes for #modes."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "item",
+      "name": "Photo",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Shown at 590 x 369 px on desktop."
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Image on mobile",
+          "info": "Optional. Shown at 358 x 224 px on phones. Without it the image above is used."
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Phone calls"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "The Card stays on your phone and records both sides of the call."
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "presets": [
+    {
+      "name": "HW · Photos with captions",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "title": "Phone calls",
+            "text": "The Card stays on your phone and records both sides of the call."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Meetings in the room",
+            "text": "Set it on the table and capture everyone in the room."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

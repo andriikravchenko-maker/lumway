@@ -1,0 +1,210 @@
+{% comment %} Section: hw-specs, heading, a table of facts and a photo (hardware page) {% endcomment %}
+
+{%- liquid
+  assign row_blocks = section.blocks | where: 'type', 'row'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<section
+  class="hw-section hw-specs section-{{ section.id }}"
+  {% if section.settings.anchor != blank %}
+    id="{{ section.settings.anchor | handle }}"
+  {% endif %}
+>
+  <div class="hw-wrap hw-stack">
+    {%- render 'hw-section-head', heading: section.settings.heading, text: section.settings.text -%}
+
+    <div class="hw-specs__grid">
+      <div class="hw-specs__media">
+        {%- render 'hw-image',
+          image: section.settings.image,
+          mobile_image: section.settings.image_mobile,
+          mobile_max: 749,
+          sizes: '(min-width: 1264px) 572px, (min-width: 990px) 48vw, 56vw',
+          mobile_sizes: 'calc(133vw - 43px)',
+          class: 'hw-specs__img',
+          alt: section.settings.image_alt
+        -%}
+      </div>
+
+      {%- if row_blocks.size > 0 -%}
+        <dl class="hw-specs__table">
+          {%- for block in row_blocks -%}
+            {%- if block.settings.label != blank or block.settings.value != blank -%}
+              <div class="hw-specs__row" {{ block.shopify_attributes }}>
+                <dt class="hw-specs__label">{{ block.settings.label | escape }}</dt>
+                <dd class="hw-specs__value">{{ block.settings.value | escape | newline_to_br }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+    </div>
+
+    {%- for block in app_blocks -%}
+      {% render block %}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% style %}
+  .section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    background-color: {{ section.settings.background }};
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "HW · Specs table",
+  "class": "hw-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Small enough to bring. Clear enough to choose."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Intro text"
+    },
+    {
+      "type": "header",
+      "content": "Photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Shown as a square, 429 x 429 px on desktop. The middle of the photo is used."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image on mobile",
+      "info": "Optional. For phones (screens below 750 px). Without it the image above is used."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Front and back of the Notexa Card"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "info": "Used by header links, for example specs for #specs."
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#f7f4f0"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding on desktop",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on mobile",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "row",
+      "name": "Row",
+      "limit": 14,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Compatibility"
+        },
+        {
+          "type": "textarea",
+          "id": "value",
+          "label": "Value",
+          "default": "iPhone and Android with the Notexa app"
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "HW · Specs table",
+      "blocks": [
+        {
+          "type": "row"
+        },
+        {
+          "type": "row"
+        },
+        {
+          "type": "row"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
