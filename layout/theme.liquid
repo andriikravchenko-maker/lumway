@@ -1,3 +1,7 @@
+{%- capture landing_redirect -%}{%- render 'lum-landing-only' -%}{%- endcapture -%}
+{%- if landing_redirect contains '<!doctype html>' -%}
+{{ landing_redirect }}
+{%- else -%}
 <!doctype html>
 {% liquid
   comment
@@ -426,7 +430,18 @@
       endif
     -%}
 
-    {%- unless hide_header_footer -%}
+    {%- comment -%} Landing only mode: policies stay open, without the header that leads to the closed shop {%- endcomment -%}
+    {%- assign hide_header = hide_header_footer -%}
+    {%- if settings.lum_landing_only and request.page_type == 'policy' -%}
+      {%- assign hide_header = true -%}
+      <style>
+        .shopify-policy__container {
+          padding-top: 48px;
+        }
+      </style>
+    {%- endif -%}
+
+    {%- unless hide_header -%}
       {% sections 'header-group' %}
     {%- endunless -%}
 
@@ -545,3 +560,4 @@
       {% comment %} {% render 'perf-deferred-scripts' %}  {% endcomment %}
   </body>
 </html>
+{%- endif -%}

@@ -1,0 +1,84 @@
+{%- comment -%}
+  Landing only mode: every store page sends the visitor to one landing page.
+  Switch and addresses: Theme settings > Landing only mode.
+
+  Prints a small redirect document when the current page is closed and nothing when it is open.
+  The layouts output that document instead of the page, so no old content, app or tracking code
+  loads before the jump.
+
+  Always open: the landing page, policies, customer accounts, app pages (/a/, /apps/, /tools/,
+  /community/, for example a subscription portal), checkout and the theme editor.
+
+  Usage, first line of a layout:
+  {%- capture landing_redirect -%}{%- render 'lum-landing-only' -%}{%- endcapture -%}
+{%- endcomment -%}
+
+{%- liquid
+  assign landing_path = settings.lum_landing_path | strip | remove: request.origin
+  assign closed_types = 'index,product,collection,list-collections,page,blog,article,cart,search,metaobject,404' | split: ','
+  assign is_closed = false
+
+  if settings.lum_landing_only and landing_path != blank and closed_types contains request.page_type
+    assign is_closed = true
+  endif
+
+  assign path_parts = request.path | split: '/'
+  case path_parts[1]
+    when 'a', 'apps', 'tools', 'community'
+      assign is_closed = false
+  endcase
+
+  assign open_pages = settings.lum_landing_open_pages | newline_to_br | strip_newlines | split: '<br />'
+  for open_page in open_pages
+    assign open_path = open_page | strip | remove: request.origin
+    if open_path == request.path
+      assign is_closed = false
+    endif
+  endfor
+
+  comment
+    The landing page has its own layout. This line only stops a loop if it ever gets a template
+    with another layout or stops being available.
+  endcomment
+  if request.path == landing_path or request.design_mode or request.visual_preview_mode
+    assign is_closed = false
+  endif
+-%}
+
+{%- if is_closed -%}
+{%- comment -%}
+  No head and body tags on purpose (HTML allows that): Shopify adds the app embeds, pixels
+  included, before </head> and </body>, and they would count a view of the closed page.
+{%- endcomment -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ shop.name | escape }}</title>
+<script>
+  (function () {
+    // Campaign parameters stay in the address, the ones that change how a product page is built do not.
+    var skip = /^(variant|view|section_id|sections|selling_plan)=/;
+    var query = location.search
+      .slice(1)
+      .split('&')
+      .filter(function (pair) { return pair && !skip.test(pair); })
+      .join('&');
+    location.replace({{ landing_path | json }} + (query ? '?' + query : ''));
+  })();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url={{ landing_path | escape }}"></noscript>
+{%- if request.page_type == 'index' -%}
+  {%- comment -%}
+    The Google app proves the ownership of the domain with a tag on the home page: keep it.
+    If Shopify ever changes the format, nothing is printed and the redirect still works.
+  {%- endcomment -%}
+  {%- comment -%}theme-check-disable ContentForHeaderModification{%- endcomment -%}
+  {%- assign google_tag = content_for_header | split: '<meta name="google-site-verification"' -%}
+  {%- comment -%}theme-check-enable ContentForHeaderModification{%- endcomment -%}
+  {%- if google_tag.size > 1 %}
+<meta name="google-site-verification"{{ google_tag[1] | split: '>' | first }}>
+  {%- endif -%}
+{%- endif %}
+</html>
+{%- endif -%}
