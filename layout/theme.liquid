@@ -430,9 +430,10 @@
       endif
     -%}
 
-    {%- comment -%} Landing only mode: policies stay open, without the header that leads to the closed shop {%- endcomment -%}
+    {%- comment -%} Landing only mode: policies and the opened pages are shown without the header that leads to the closed shop {%- endcomment -%}
     {%- assign hide_header = hide_header_footer -%}
-    {%- if settings.lum_landing_only and request.page_type == 'policy' -%}
+    {%- assign open_types = 'policy,page' | split: ',' -%}
+    {%- if settings.lum_landing_only and open_types contains request.page_type -%}
       {%- assign hide_header = true -%}
       <style>
         .shopify-policy__container {
